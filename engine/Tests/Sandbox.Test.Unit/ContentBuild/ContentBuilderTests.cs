@@ -1789,6 +1789,20 @@ public class ContentBuilderTests
 		AssertJobs( fx.Build() );
 	}
 
+	/// <summary>A future-dated input does not look like it changed during compilation.</summary>
+	[TestMethod]
+	public void FutureDatedInputDoesNotRebuildEveryTime()
+	{
+		using var fx = new Fixture();
+		fx.Write( "shader.txt", "one" );
+		fx.Write( "a.vtex", "input shader.txt" );
+
+		File.SetLastWriteTimeUtc( Path.Combine( fx.Root, "shader.txt" ), DateTime.UtcNow.AddDays( 1 ) );
+
+		AssertJobs( fx.Build(), "a.vtex" );
+		AssertJobs( fx.Build() );
+	}
+
 	/// <summary>
 	/// An input a special dependency stands for (<see cref="CompileResult.Covered"/>: a material's shader) is checked by the
 	/// dependency's fingerprint, not its bytes; but an edit to it during the compile still builds again.

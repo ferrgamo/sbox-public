@@ -1103,7 +1103,12 @@ public static class ContentBuilder
 			Job = NewJob(),
 			Outputs = outputs,
 			Inputs = inputs.Where( x => !x.Game ).DistinctBy( x => x.Path, StringComparer.OrdinalIgnoreCase ).Select( StampInput ).ToList(),
-			ChangedWhileCompiling = node.Launched != default && inputs.Select( x => x.Path ).Concat( result.Covered ?? [] ).Any( x => File.Exists( x ) && File.GetLastWriteTimeUtc( x ) >= node.Launched ),
+			ChangedWhileCompiling = node.Launched != default && inputs.Select( x => x.Path ).Concat( result.Covered ?? [] ).Any( x =>
+			{
+				if ( !File.Exists( x ) ) return false;
+				var lastWrite = File.GetLastWriteTimeUtc( x );
+				return lastWrite >= node.Launched && lastWrite <= DateTime.UtcNow;
+			} ),
 			Special = result.Special.Distinct().ToList(),
 			Arguments = result.Arguments.Distinct().ToDictionary( x => x, x => arguments.GetValueOrDefault( x ) ),
 			Prerequisites = prerequisites,
